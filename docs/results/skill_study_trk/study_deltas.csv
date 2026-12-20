@@ -1,0 +1,13 @@
+population,model,a,b,question,delta_log_loss,ci_lo,ci_hi
+all players,logreg,deck+skill+context,skill+context,Do cards add anything once skill and context are known?,0.006550253111329213,0.0029594206853747027,0.010664181828385688
+all players,logreg,deck+context,context,Do cards add anything with no skill information?,-0.0017061379047379108,-0.004178047209712743,0.0008084623072490188
+all players,logreg,skill+context,context,Does the skill proxy help? (inflated if it leaks),-0.020352480159337324,-0.027393665548382486,-0.014185308581309567
+all players,lightgbm,deck+skill+context,skill+context,Do cards add anything once skill and context are known?,2.8559378150524436e-05,-0.0027350624919702314,0.0022876153556648515
+all players,lightgbm,deck+context,context,Do cards add anything with no skill information?,-0.0008254865057354741,-0.00418468905017591,0.0028008760250845402
+all players,lightgbm,skill+context,context,Does the skill proxy help? (inflated if it leaks),-0.015149493776995758,-0.02140105704704074,-0.009974930385119483
+players with >= 100 games,logreg,deck+skill+context,skill+context,Do cards add anything once skill and context are known?,-0.0010059920578024525,-0.0031561868950702363,0.0015405423333825063
+players with >= 100 games,logreg,deck+context,context,Do cards add anything with no skill information?,-0.00029019612055847173,-0.0015056454104004405,0.0010446060992307439
+players with >= 100 games,logreg,skill+context,context,Does the skill proxy help? (inflated if it leaks),-0.004878019362226669,-0.00802092218928988,-0.0021680917150454977
+players with >= 100 games,lightgbm,deck+skill+context,skill+context,Do cards add anything once skill and context are known?,-0.0007775498784644763,-0.002114584343353813,0.0005955867270676943
+players with >= 100 games,lightgbm,deck+context,context,Do cards add anything with no skill information?,-0.0010252847513181511,-0.0034991348529733327,0.0015670727593654604
+players with >= 100 games,lightgbm,skill+context,context,Does the skill proxy help? (inflated if it leaks),-0.002668847699274737,-0.0060133289790352306,-0.00021758957762391874

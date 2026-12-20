@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Local data and run outputs (the curated results under docs/results are kept)
+/data/
+/results/
+*.parquet
+*.csv.gz
+
+# Large per-card or per-deck CSVs from local runs; curated ones live in docs/results
+*.csv
+!docs/results/**/*.csv
