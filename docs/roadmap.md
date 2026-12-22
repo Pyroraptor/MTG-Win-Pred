@@ -48,6 +48,10 @@ first file), so the opening hand should carry far more signal than the deck list
 - **Mulligans are a selection effect.** Rejected hands are not recorded and players choose which
   cards to bottom (London mulligan). Start by training on zero-mulligan games, then add mulligans
   as a separate piece.
+- **What the opening-hand columns hold.** In the first file they always sum to 7, even after
+  mulligans, so they appear to be the seven cards drawn for the final hand, including any later
+  bottomed. The kept hand (7 minus the mulligan count) cannot be identified. Model the seven cards
+  seen plus the mulligan count, and confirm the definition with 17Lands.
 - **Validate the simulator first.** Simulated kept hands from real decks must match the real
   land-count distribution before the model's output means anything.
 - **Compare against:** Stage 0.5, and a simple sum-of-card-win-rates baseline.
@@ -59,9 +63,15 @@ first file), so the opening hand should carry far more signal than the deck list
 `num_turns` is outcome-dependent, so it cannot be a plain input. The legitimate use is a
 decomposition: P(win | deck) = sum over turn counts T of P(T | deck) times P(win | deck, hand, T).
 
-- **First, settle what `num_turns` means** (the player's own turns or total turns; how early
-  concessions appear). A question is open with the 17Lands community, and the data itself can
-  help: compare the number of drawn cards with `num_turns`, split by play/draw.
+- **`num_turns` is settled:** it is a round counter, the round in which the game ended, even if the
+  player on the draw did not take that many turns (confirmed by a 17Lands community reply and by
+  `scripts/check_turn_counts.py`). On the play, cards drawn are at least `num_turns - 1`; on the draw, at
+  least `num_turns - 1` and normally at most `num_turns` before extra-draw effects.
+- **Extra draws complicate the simulation.** 48% of on-the-play games drew more cards than the turn
+  count implies, and 31.6% of games have tutored cards. Sampling exactly `num_turns - 1` draws would miss
+  these, so the simulator needs a model of extra draws (or a restriction to games without them).
+- **Whose turn the game ended on** is partly visible on the draw side (draw count of `num_turns` versus
+  `num_turns - 1`), but it is tangled with extra draws and is outcome-related, so it must not be a plain input.
 - **Known weakness:** game length and cards drawn are not independent (drawing a bomb ends the
   game sooner), so sampling them separately is an approximation. Test whether it helps at all.
 
@@ -80,7 +90,7 @@ answer needs a data source with both decks (for example, tournament results).
 
 ## Open questions
 
-- What does `num_turns` measure, and how do early concessions behave?
+- How do early concessions behave, and what exactly do the `tutored_*` columns count?
 - How much more data does each queue or set offer, and is pooling sound?
 - Is there any clean skill signal? (Rank is empty here; the win-rate bucket leaks.)
 - Do card effects transfer across sets once features are card-agnostic?

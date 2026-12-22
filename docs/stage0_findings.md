@@ -139,8 +139,8 @@ real and mostly noise. The largest adjusted effects are around 3 to 5 percentage
   and the opponent is unobserved.
 - The per-card analysis is marginal: each card is tested separately, so color and archetype
   bundling is not separated from individual card power.
-- Several column meanings are assumptions still being verified (see the data dictionary),
-  notably `num_turns`.
+- A few column meanings are still assumptions (see the data dictionary), such as what the
+  `tutored_*` columns cover. `num_turns` is now verified as a round counter.
 
 ## What I would do differently
 
