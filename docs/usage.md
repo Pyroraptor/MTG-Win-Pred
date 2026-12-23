@@ -85,3 +85,31 @@ python -m mtgwin.skill_study --parquet data/game.parquet --out results/skill_stu
 ## What comes next
 
 See [roadmap.md](roadmap.md). Results from the first real run are in [stage0_findings.md](stage0_findings.md).
+
+## Later stages: commands
+
+These need card attributes and, for some, the raw file. Card attributes come from Scryfall
+(`mtgwin.card_data`, about five requests for a set); keep the output out of version control and see Scryfall's
+terms. Replace `SET` and the file name.
+
+```bash
+# Card attributes for the cards in your Parquet (Scryfall)
+python -m mtgwin.card_data --parquet data/game.parquet --out data/card_attributes.csv
+
+# Stage 0.5: deck-level attribute features
+python -m mtgwin.stage05 --parquet data/game.parquet --attributes data/card_attributes.csv --out results/stage05
+
+# Stage 1: opening hands and mulligans
+python -m mtgwin.hands --src "game_data_public.SET.TradDraft.csv.gz" --dst data/hands.parquet \
+       --expansion SET --event-type TradDraft
+python -m mtgwin.stage1 --parquet data/game.parquet --hands data/hands.parquet \
+       --attributes data/card_attributes.csv --out results/stage1
+python -m mtgwin.stage1_sim --parquet data/game.parquet --hands data/hands.parquet \
+       --attributes data/card_attributes.csv --out results/stage1_sim          # add --hand-features lands for lands only
+
+# Game length (num_turns is read from the raw file, as a target only)
+python -m mtgwin.stage2_check --src "game_data_public.SET.TradDraft.csv.gz" --expansion SET --event-type TradDraft \
+       --parquet data/game.parquet --hands data/hands.parquet --attributes data/card_attributes.csv --out results/stage2_check
+python -m mtgwin.length_drivers --src "game_data_public.SET.TradDraft.csv.gz" --expansion SET --event-type TradDraft \
+       --parquet data/game.parquet --attributes data/card_attributes.csv --out results/length_drivers
+```

@@ -5,24 +5,36 @@ the opening hand? This project works with the public game data from [17Lands](ht
 and is built around honest evaluation: time-ordered splits, uncertainty that respects how the data is
 grouped, and code-enforced guards against leakage.
 
-**Status:** Stage 0 (deck composition only) is done. Stage 0.5 (card-attribute features) is done and null ([findings](docs/stage05_findings.md)). Stage 1 (opening hand and mulligans) is in progress ([findings](docs/stage1_findings.md)).
+**Status:** complete for one set. Stages 0 to 1 and a game-length study are done; the main results are
+below, and the plans for extending it are in [docs/roadmap.md](docs/roadmap.md).
 
-## Headline finding
+## What I found
 
-On one set's best-of-three draft data (20,795 games, 3,346 drafts), a deck list alone barely beats a
-constant guess, and most of the small gain comes from play/draw and game number, not from the cards.
-Once a player-skill proxy is included, the deck adds nothing we can detect. Individual cards do have
-real effects, but they are small relative to the noise at this sample size.
+Data: one set (the Star Trek set, code `TRK`), best-of-three Traditional Draft, 20,795
+games from 3,346 drafts over about four weeks. Models are judged on the last week, with drafts kept whole and
+intervals that respect that games within a draft are not independent.
+
+| Question | Result |
+|---|---|
+| Can the deck list predict who wins? | Barely. A deck-only model beats a constant guess by 0.005 log loss [0.0015, 0.0084], and most of that is play/draw and game number. Once a player-skill proxy is included, the cards add nothing detectable. ([Stage 0](docs/stage0_findings.md)) |
+| Do deck-level attributes (curve, types, colours) do better than 341 card indicators? | No. Nothing beats context alone, with intervals around zero. ([Stage 0.5](docs/stage05_findings.md)) |
+| Does the opening hand matter? | Yes, mostly through the mulligan count, which improves log loss by 0.012 [0.007, 0.017]. Three lands in the seven is best (68% win rate); two or four give about 64%, five 57%, six 45%. Hand contents add little beyond that. ([Stage 1](docs/stage1_findings.md)) |
+| Can a decklist be turned into a win rate by simulating hands and mulligans? | The simulator reproduces held-out mulligan rates (80.9% / 16.9% / 2.2% predicted vs 80.6% / 17.1% / 2.3% observed), but the deck-level estimate does not beat context alone. Decks differ by about a tenth of a point in this respect. |
+| Does the deck predict how long a game lasts? | Yes, modestly (about 4% of the variance), and it replicates: expensive, instant- and sorcery-heavy decks play longer; red and white decks play shorter. ([Game length](docs/stage2_findings.md)) |
+
+The recurring lesson is about sample size and effect size. Per-game outcomes are close to coin flips with a
+modest tilt, and decks within one set are similar, so deck effects on win rate are too small to resolve with
+thousands of games. Game length, a continuous quantity, is where deck differences show up clearly.
 
 ![What each block adds](docs/results/skill_study_trk/study_deltas.png)
 
-Full write-up: [docs/stage0_findings.md](docs/stage0_findings.md), [docs/stage05_findings.md](docs/stage05_findings.md). Plans: [docs/roadmap.md](docs/roadmap.md).
+![Deck features and game length](docs/results/length_drivers_trk/feature_effects_simple.png)
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                      # 26 tests on synthetic data
+python -m pytest -q                      # 40 tests, mostly on synthetic data
 
 # 1. Convert a 17Lands game-data file to a slim Parquet (replace SET and the file name)
 python -m mtgwin.prepare --src "game_data_public.SET.TradDraft.csv.gz" \
@@ -34,6 +46,9 @@ python -m mtgwin.stage0 --parquet data/game.parquet --out results/stage0 --walk-
 # 3. Skill-controlled study (needs the skill-bucket columns)
 python -m mtgwin.skill_study --parquet data/game.parquet --out results/skill_study
 ```
+
+Later stages (card attributes, opening hands, simulation, game length) need extra inputs; commands are in
+[docs/usage.md](docs/usage.md).
 
 No data? `python -m mtgwin.synthetic data/syn.csv.gz` generates a synthetic file with a known planted
 signal. Details: [docs/usage.md](docs/usage.md).
@@ -51,6 +66,7 @@ signal. Details: [docs/usage.md](docs/usage.md).
 | `mtgwin/card_data.py`, `mtgwin/attributes.py` | Fetch Scryfall card attributes; match names; build deck-level features |
 | `mtgwin/hands.py`, `mtgwin/stage1.py` | Opening-hand data (allowed only for Stage 1) and the hand/mulligan study |
 | `mtgwin/simulate.py`, `mtgwin/stage1_sim.py` | Opening-hand and mulligan simulator, and the deck-level win estimate built on it |
+| `mtgwin/stage2_check.py`, `mtgwin/length_drivers.py` | Game-length feasibility check (length as a target only) and a look at which deck features go with longer or shorter games |
 | `mtgwin/stage0.py`, `mtgwin/skill_study.py`, `mtgwin/stage05.py` | The runnable analyses |
 | `tests/` | Leakage, split integrity, statistical calibration of the diagnostics, end-to-end runs |
 | `docs/` | Findings, roadmap, usage guide, curated results |
@@ -77,6 +93,8 @@ used under CC BY 4.0, as described above.
 
 ## Limitations
 
-One set, a few weeks of data, and a contributor population that skews toward stronger players.
+One set, about four weeks of data, and a contributor population that skews toward stronger players.
+The opening-hand columns are read as the seven cards drawn for the final hand; that is inferred from the data
+and not confirmed with 17Lands. Game-length results are associations, not causes.
 The only skill information in the file is leaky, there is no player ID, and the opponent's deck is
 not recorded. See the findings for details.
