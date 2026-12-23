@@ -14,7 +14,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 from scipy import sparse
 
-from .config import ATTRIBUTE_COLUMNS, DECK_PREFIX, EXCLUDED_COLUMNS, EXCLUDED_PREFIXES, ColumnMap
+from .config import ATTRIBUTE_COLUMNS, DECK_PREFIX, HAND_PREFIX, EXCLUDED_COLUMNS, EXCLUDED_PREFIXES, ColumnMap
 
 RANK_ORDER = {"bronze": 0, "silver": 1, "gold": 2, "platinum": 3, "diamond": 4, "mythic": 5}
 
@@ -60,7 +60,7 @@ def load_dataset(path: str, batch_size: int = 100_000) -> Dataset:
 
 
 def check_feature_sources(
-    sources: Iterable[str], cols: ColumnMap = ColumnMap(), allow_skill: bool = False
+    sources: Iterable[str], cols: ColumnMap = ColumnMap(), allow_skill: bool = False, allow_hand: bool = False
 ) -> None:
     """Fail loudly if any column feeding the model is not allowed.
 
@@ -71,6 +71,8 @@ def check_feature_sources(
     if allow_skill:
         allowed |= set(cols.skill_sources)
     for s in sources:
+        if allow_hand and (s.startswith(HAND_PREFIX) or s == "num_mulligans"):
+            continue  # known at the start of the game (Stage 1); everything else in-game stays excluded
         if s.startswith(EXCLUDED_PREFIXES) or s in EXCLUDED_COLUMNS:
             raise LeakageError(f"{s!r} is in-game or outcome information; not allowed")
         if s in cols.skill_sources and not allow_skill:

@@ -12,6 +12,8 @@ from dataclasses import dataclass
 
 # Per-card column groups: <prefix><card name>, one column per card in the set.
 DECK_PREFIX = "deck_"
+# Opening-hand columns: forbidden in Stage 0, allowed in Stage 1 (see mtgwin/hands.py).
+HAND_PREFIX = "opening_hand_"
 
 # Stage 0 predicts from information available at deck-building time, so these
 # must never reach the feature matrix. They describe what happened during the

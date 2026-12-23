@@ -5,7 +5,7 @@ the opening hand? This project works with the public game data from [17Lands](ht
 and is built around honest evaluation: time-ordered splits, uncertainty that respects how the data is
 grouped, and code-enforced guards against leakage.
 
-**Status:** Stage 0 (deck composition only) is done. Stage 0.5 (card-attribute features) is done and null ([findings](docs/stage05_findings.md)). Next: opening hands.
+**Status:** Stage 0 (deck composition only) is done. Stage 0.5 (card-attribute features) is done and null ([findings](docs/stage05_findings.md)). Stage 1 (opening hand and mulligans) is in progress ([findings](docs/stage1_findings.md)).
 
 ## Headline finding
 
@@ -49,6 +49,7 @@ signal. Details: [docs/usage.md](docs/usage.md).
 | `mtgwin/evaluate.py` | Metrics, calibration, clustered bootstrap, plots |
 | `mtgwin/diagnostics.py` | Per-card effects with clustered errors; noise and replication checks |
 | `mtgwin/card_data.py`, `mtgwin/attributes.py` | Fetch Scryfall card attributes; match names; build deck-level features |
+| `mtgwin/hands.py`, `mtgwin/stage1.py` | Opening-hand data (allowed only for Stage 1) and the hand/mulligan study |
 | `mtgwin/stage0.py`, `mtgwin/skill_study.py`, `mtgwin/stage05.py` | The runnable analyses |
 | `tests/` | Leakage, split integrity, statistical calibration of the diagnostics, end-to-end runs |
 | `docs/` | Findings, roadmap, usage guide, curated results |
