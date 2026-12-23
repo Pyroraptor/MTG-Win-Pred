@@ -5,7 +5,7 @@ the opening hand? This project works with the public game data from [17Lands](ht
 and is built around honest evaluation: time-ordered splits, uncertainty that respects how the data is
 grouped, and code-enforced guards against leakage.
 
-**Status:** Stage 0 (deck composition only) is done. Next: card-attribute features, then opening hands.
+**Status:** Stage 0 (deck composition only) is done. Stage 0.5 (card-attribute features) is done and null ([findings](docs/stage05_findings.md)). Next: opening hands.
 
 ## Headline finding
 
@@ -16,7 +16,7 @@ real effects, but they are small relative to the noise at this sample size.
 
 ![What each block adds](docs/results/skill_study_trk/study_deltas.png)
 
-Full write-up: [docs/stage0_findings.md](docs/stage0_findings.md). Plans: [docs/roadmap.md](docs/roadmap.md).
+Full write-up: [docs/stage0_findings.md](docs/stage0_findings.md), [docs/stage05_findings.md](docs/stage05_findings.md). Plans: [docs/roadmap.md](docs/roadmap.md).
 
 ## Quick start
 
@@ -48,7 +48,8 @@ signal. Details: [docs/usage.md](docs/usage.md).
 | `mtgwin/models.py` | Baselines, logistic regression, LightGBM |
 | `mtgwin/evaluate.py` | Metrics, calibration, clustered bootstrap, plots |
 | `mtgwin/diagnostics.py` | Per-card effects with clustered errors; noise and replication checks |
-| `mtgwin/stage0.py`, `mtgwin/skill_study.py` | The two runnable analyses |
+| `mtgwin/card_data.py`, `mtgwin/attributes.py` | Fetch Scryfall card attributes; match names; build deck-level features |
+| `mtgwin/stage0.py`, `mtgwin/skill_study.py`, `mtgwin/stage05.py` | The runnable analyses |
 | `tests/` | Leakage, split integrity, statistical calibration of the diagnostics, end-to-end runs |
 | `docs/` | Findings, roadmap, usage guide, curated results |
 | `DATA_DICTIONARY.md` | Column assumptions and how each was verified |
@@ -61,6 +62,8 @@ under the [Creative Commons Attribution 4.0 International License](http://creati
 This repository contains no raw 17Lands data. The tables and figures under `docs/results/` are
 derived from it: filtered to one set and queue, converted to Parquet, modeled, and summarized.
 The data was modified in these ways, and 17Lands does not endorse this analysis.
+
+Card attributes (mana value, type, color, rarity, power/toughness) come from [Scryfall](https://scryfall.com/docs/api), fetched on demand by `mtgwin.card_data` and not redistributed here. Scryfall does not endorse this project.
 
 This is an independent research project, not affiliated with or endorsed by 17Lands or Wizards of
 the Coast. Magic: The Gathering is a trademark of Wizards of the Coast LLC.

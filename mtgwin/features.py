@@ -14,7 +14,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 from scipy import sparse
 
-from .config import DECK_PREFIX, EXCLUDED_COLUMNS, EXCLUDED_PREFIXES, ColumnMap
+from .config import ATTRIBUTE_COLUMNS, DECK_PREFIX, EXCLUDED_COLUMNS, EXCLUDED_PREFIXES, ColumnMap
 
 RANK_ORDER = {"bronze": 0, "silver": 1, "gold": 2, "platinum": 3, "diamond": 4, "mythic": 5}
 
@@ -79,6 +79,13 @@ def check_feature_sources(
             raise LeakageError(f"{s!r} is not on the allow-list")
 
 
+def check_attribute_columns(columns: Iterable[str]) -> None:
+    """Attribute tables may carry only static card properties (see ``ATTRIBUTE_COLUMNS``)."""
+    bad = [c for c in columns if c not in ATTRIBUTE_COLUMNS]
+    if bad:
+        raise LeakageError(f"attribute columns not on the allow-list: {bad}")
+
+
 def build_context(meta: pd.DataFrame, cols: ColumnMap = ColumnMap()) -> pd.DataFrame:
     """Small set of context features known when the game starts."""
     ctx = pd.DataFrame(index=meta.index)
@@ -123,8 +130,17 @@ def context_sources(meta: pd.DataFrame, cols: ColumnMap = ColumnMap()) -> list[s
     return src
 
 
-def build_feature_table(ds: Dataset, cols: ColumnMap = ColumnMap(), include_skill: bool = False) -> FeatureSet:
-    """Deck counts + context (+ optionally skill proxies), with a group label per column."""
+def build_feature_table(
+    ds: Dataset,
+    cols: ColumnMap = ColumnMap(),
+    include_skill: bool = False,
+    attributes: pd.DataFrame | None = None,
+) -> FeatureSet:
+    """Deck counts + context (+ optionally skill proxies and deck-level card attributes).
+
+    ``attributes`` is a table of static card properties (see ``mtgwin.attributes``); its aggregates form the
+    'attr' group.
+    """
     sources = list(ds.deck_cols) + context_sources(ds.meta, cols)
     use_skill = include_skill and skill_available(ds.meta, cols)
     if use_skill:
@@ -141,6 +157,15 @@ def build_feature_table(ds: Dataset, cols: ColumnMap = ColumnMap(), include_skil
         blocks.append(sparse.csr_matrix(sk.to_numpy()))
         names += list(sk.columns)
         groups += ["skill"] * sk.shape[1]
+    if attributes is not None:
+        from .attributes import align_attributes, deck_aggregates
+
+        check_attribute_columns(attributes.columns)
+        aligned, _ = align_attributes(ds.deck_cols, attributes, ds.deck)
+        agg = deck_aggregates(ds.deck, aligned)
+        blocks.append(sparse.csr_matrix(agg.to_numpy()))
+        names += list(agg.columns)
+        groups += ["attr"] * agg.shape[1]
     X = sparse.hstack(blocks, format="csr").astype(np.float32)
     return FeatureSet(X=X, names=names, groups=np.array(groups))
 

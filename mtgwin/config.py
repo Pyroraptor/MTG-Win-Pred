@@ -82,3 +82,12 @@ class ColumnMap:
     def skill_sources(self) -> frozenset[str]:
         """Skill-proxy columns: allowed only with allow_skill=True."""
         return frozenset(c for c in (self.skill_win_rate, self.skill_n_games) if c is not None)
+
+
+# Static card properties from an attribute table (e.g. Scryfall). They describe the card, not any game, so they
+# are known at deck-building time. Only these columns may be aggregated into deck features; anything else
+# (prices, play statistics, win rates) is refused.
+ATTRIBUTE_COLUMNS = frozenset(
+    {"card", "scryfall_name", "mana_value", "type_line", "colors", "color_identity", "rarity",
+     "power", "toughness", "keywords", "layout"}
+)
