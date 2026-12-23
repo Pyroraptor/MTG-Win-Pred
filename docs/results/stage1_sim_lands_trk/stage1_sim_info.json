@@ -1,0 +1,9 @@
+{
+  "sd_within_context": 0.0010330019450515153,
+  "min": -0.005795432294358416,
+  "max": 0.0022340907470975724,
+  "slope_on_logit": 0.6456368813857043,
+  "hand_features": "lands",
+  "n_unique_decks": 2211,
+  "hands_per_deck": 96
+}

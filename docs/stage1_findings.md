@@ -47,3 +47,81 @@ whole curve drops by roughly 10 points (about 50% to 54% at 2-4 lands).
    zero-mulligan distribution before using it for anything.
 2. Deck-level estimate: average the hand model over simulated hands, and check whether the result
    predicts deck win rate better than Stage 0.
+
+---
+
+# Stage 1, part 2: simulating opening hands from a decklist
+
+**Result:** the simulator works and its mulligan behaviour holds up on held-out drafts. The deck-level
+win probability it produces does not beat context alone, because decks barely differ in the one thing
+the hand model can really use (land count).
+
+## The simulator
+
+Each stage draws seven random cards from the deck (a new seven after every mulligan). The player keeps
+with a probability that depends on the number of lands. Rejected hands are never recorded, but because every
+stage is a uniformly random seven, the keep probability can still be recovered. For each land count it is
+(kept hands) / (hands we expect to have been drawn, from the hypergeometric distribution for that game's deck).
+A test with a known policy recovers it to within 3 points on the well-populated land counts.
+
+Keep rates estimated on training games (first look / after one mulligan):
+
+| lands in the seven | <=1 | 2 | 3 | 4 | 5 | >=6 |
+|---|---|---|---|---|---|---|
+| first hand | 9% | 84% | 96% | 97% | 76% | 33% |
+| after a mulligan | 31% | 95% | 97% | 98% | 94% | 68% |
+
+Check on the held-out last week (policy fit on earlier drafts only):
+
+| | predicted | observed |
+|---|---|---|
+| no mulligan | 80.9% | 80.6% |
+| one mulligan | 16.9% | 17.1% |
+| two or more | 2.2% | 2.3% |
+
+The land-count mix of the final seven agrees within about one point per bin (three lands 37.6% vs 38.6%).
+The mulligan-rate check by predicted risk covers a narrow range (18% to 24%), since decks differ little, so it
+says the policy is not obviously wrong, not that it ranks decks well.
+
+## Deck-level estimate
+
+P(win | deck, play/draw, game) = sum over mulligan counts of P(mulligans | deck) times the expected hand-model
+win probability for hands kept at that stage. Hands are sampled per deck, stratified by land count so the
+dominant source of variation is exact. 2,211 distinct decks in the validation and test weeks.
+
+| test log loss | |
+|---|---|
+| simulated deck, full hand model | 0.6620 |
+| simulated deck, lands-only hand model | 0.6615 |
+| context only (logistic / LightGBM) | 0.6618 / 0.6587 |
+| deck composition + context (logistic / LightGBM) | 0.6601 / 0.6579 |
+
+- Against context-only logistic regression (same context inputs): +0.0002 [-0.0015, +0.0020] for the full
+  model and -0.0002 [-0.0006, +0.0002] for the lands-only one. No gain.
+- Against LightGBM on context: +0.0033 [+0.0003, +0.0060] (full) and +0.0028 [+0.0008, +0.0049]
+  (lands-only), i.e. worse. That gap is most likely from LightGBM using interactions among play/draw and
+  game number that the logistic hand model lacks, not from anything about decks.
+- **The full hand model's deck-to-deck spread is noise.** Its predicted win probabilities vary by 2.3 points
+  (standard deviation, within a context), but that comes from noisy coefficients on the non-land hand
+  features. Restricting the hand model to land features cuts the spread to 0.1 points, and the test score
+  barely changes.
+- **Land count barely moves the estimate.** Under the lands-only model the predicted effect is about +0.2
+  points for 15 and 16 land decks, -0.04 for 17 and -0.4 for 18 (the 18-land group has only 31 test games). The
+  win rate in the data is nearly flat between two and four lands in the opening hand, and almost all decks
+  run 16 or 17, so shifting the average by 0.2 lands changes little.
+
+## What this says about the original goal
+
+The deck-to-win-rate pipeline works end to end, and the mulligan and land mechanics are real and measurable.
+But for the decks in this data, those mechanics separate decks by about a tenth of a point, far below what 3,000
+test games can detect. A deck's win rate in this dataset is mostly who is playing, play versus draw, and
+whatever the cards themselves do, and the cards' individual effects were too noisy to estimate in Stage 0.
+
+## Options from here
+
+1. **Stage 2 (game length).** Model how long games last, using the decomposition in the roadmap, since fast
+   and slow decks may differ more than land counts do. The `num_turns` column is a round counter.
+2. **More data.** More sets or queues, with card-agnostic features, to see whether any deck-level effect
+   shows up. We estimated about 5 to 7 times the data for reliable per-card rankings; hand and curve features
+   may need less, but we haven't measured that.
+3. **Stop at Stage 1 and write up.** The negative results are well-supported and a complete story.

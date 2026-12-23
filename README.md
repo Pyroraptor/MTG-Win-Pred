@@ -50,6 +50,7 @@ signal. Details: [docs/usage.md](docs/usage.md).
 | `mtgwin/diagnostics.py` | Per-card effects with clustered errors; noise and replication checks |
 | `mtgwin/card_data.py`, `mtgwin/attributes.py` | Fetch Scryfall card attributes; match names; build deck-level features |
 | `mtgwin/hands.py`, `mtgwin/stage1.py` | Opening-hand data (allowed only for Stage 1) and the hand/mulligan study |
+| `mtgwin/simulate.py`, `mtgwin/stage1_sim.py` | Opening-hand and mulligan simulator, and the deck-level win estimate built on it |
 | `mtgwin/stage0.py`, `mtgwin/skill_study.py`, `mtgwin/stage05.py` | The runnable analyses |
 | `tests/` | Leakage, split integrity, statistical calibration of the diagnostics, end-to-end runs |
 | `docs/` | Findings, roadmap, usage guide, curated results |

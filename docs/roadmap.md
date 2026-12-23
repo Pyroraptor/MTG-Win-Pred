@@ -4,7 +4,7 @@ Goal: given a Magic: The Gathering Limited decklist, estimate its win rate from 
 data, and understand how much of that is knowable. Each stage must beat the previous one by
 more than its uncertainty, or the result is reported as a negative finding.
 
-**Status:** Stage 0 done ([findings](stage0_findings.md)). Stage 0.5 done, a null result ([findings](stage05_findings.md)). Stage 1 is in progress ([checkpoint 1](stage1_findings.md)): the hand model is done; the simulator and deck-level estimate are next.
+**Status:** Stage 0 done ([findings](stage0_findings.md)). Stage 0.5 done, a null result ([findings](stage05_findings.md)). Stage 1 is in progress ([checkpoint 1](stage1_findings.md)): the hand model, simulator and deck-level estimate are done (no gain over context; see findings).
 
 ## Ground rules for every stage
 
